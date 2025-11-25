@@ -1,0 +1,63 @@
+# Binaries & Build Artifacts
+/bin/
+/dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+main
+server
+ai-ops
+
+# Go
+# Test coverage
+coverage.txt
+coverage.out
+profile.out
+# Vendor (if using modules, vendor is optional to commit, usually ignored unless needed)
+vendor/
+# Go workspace
+go.work
+go.work.sum
+
+# Environment Variables & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.cert
+
+# IDEs and Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+
+# Frontend (Next.js/Node.js)
+# These are useful if the frontend directory is tracked directly in this repo
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/.vercel/
+frontend/*.tsbuildinfo
+frontend/next-env.d.ts
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/.pnpm-debug.log*
+
+# Docker
+.dockerignore

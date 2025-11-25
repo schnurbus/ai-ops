@@ -1,0 +1,264 @@
+openapi: 3.0.0
+info:
+  title: AI DevOps Generator API
+  description: API for the AI DevOps Generator application.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+paths:
+  /api/v1/register:
+    post:
+      summary: Register a new user
+      description: Creates a new user account and returns authentication cookies.
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: user@example.com
+                password:
+                  type: string
+                  format: password
+                  example: securePassword123
+      responses:
+        '200':
+          description: User successfully registered
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                example: access_token=abc...; Path=/; HttpOnly; SameSite=Lax
+              description: Contains access_token and refresh_token cookies
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/login:
+    post:
+      summary: Login
+      description: Authenticates a user and returns authentication cookies.
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: user@example.com
+                password:
+                  type: string
+                  format: password
+                  example: securePassword123
+      responses:
+        '200':
+          description: User successfully logged in
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                example: access_token=abc...; Path=/; HttpOnly; SameSite=Lax
+              description: Contains access_token and refresh_token cookies
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/refresh:
+    post:
+      summary: Refresh Access Token
+      description: Uses the refresh token cookie to issue a new access token.
+      tags:
+        - Auth
+      parameters:
+        - in: cookie
+          name: refresh_token
+          schema:
+            type: string
+          required: true
+          description: The refresh token obtained during login/registration
+      responses:
+        '200':
+          description: Access token refreshed successfully
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                example: access_token=new_abc...; Path=/; HttpOnly; SameSite=Lax
+              description: Contains new access_token cookie
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    type: string
+                    description: The new access token (also set in cookie)
+        '401':
+          description: Invalid or missing refresh token, or session expired/blocked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/repositories:
+    get:
+      summary: Get user repositories
+      description: Returns a list of repositories for the authenticated user.
+      tags:
+        - Repositories
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: List of repositories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Repository'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: access_token
+
+  schemas:
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 1
+        email:
+          type: string
+          format: email
+          example: user@example.com
+        created_at:
+          type: string
+          format: date-time
+          example: "2023-11-23T10:00:00Z"
+        connected_to_github:
+          type: boolean
+          example: true
+    
+    Repository:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 101
+        user_id:
+          type: integer
+          format: int32
+          example: 1
+        github_id:
+          type: integer
+          format: int64
+          example: 123456789
+        name:
+          type: string
+          example: "my-awesome-project"
+        full_name:
+          type: string
+          example: "user/my-awesome-project"
+        description:
+          type: string
+          nullable: true
+          example: "A cool project"
+        language:
+          type: string
+          nullable: true
+          example: "Go"
+        stars:
+          type: integer
+          example: 42
+        html_url:
+          type: string
+          example: "https://github.com/user/my-awesome-project"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Invalid credentials"

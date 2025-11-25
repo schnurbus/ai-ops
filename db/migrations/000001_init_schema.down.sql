@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS projects;
+DROP TABLE IF EXISTS oauth_tokens;
+DROP TABLE IF EXISTS users;
